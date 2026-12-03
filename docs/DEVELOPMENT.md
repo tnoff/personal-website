@@ -115,9 +115,9 @@ CI is GitHub Actions, calling reusable workflows from
   GitHub OIDC identity, no stored OCIR credential), then
   `trigger-bump-dispatch.yml`, which sends a `repository_dispatch` to
   docker-apps to open the image-pin bump PR.
-- `smoke-public.yml` (every 15 minutes): runs `smoke/site-smoke.sh` against
-  https://tyler-north.com from a GitHub runner, checks the certificate, and posts to
-  `#smoke-tests` on failure. See the Smoke test section of [README.md](README.md).
+- `smoke-public.yml` (every 15 minutes, dispatched from the cluster; its `schedule:` is a backup): runs
+  `smoke/site-smoke.sh` against https://tyler-north.com from a GitHub runner, checks the certificate, and
+  posts to `#smoke-tests` on failure. See the Smoke test section of [README.md](README.md).
 - `scheduled.yml`: `renovate.yml`, `branch-cleanup.yml`
 - `notify-failure.yml`: `discord-notify.yml`
 - `techdocs-publish.yml`: publishes this site to Backstage TechDocs when
