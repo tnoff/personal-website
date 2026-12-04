@@ -70,7 +70,7 @@ It runs in two places, so a failure says which side of the ingress is broken:
   covers the site but not DNS, TLS or the ingress.
 - **From GitHub**: `.github/workflows/smoke-public.yml` runs it every 15 minutes against
   `https://tyler-north.com` and checks the certificate has 14 days left. This walks the whole
-  public path.
+  public path. It is started by a `workflow_dispatch` from the `smoke-public-dispatch` CronJob in the cluster (docker-apps `monitoring/public-probe-dispatcher`), because GitHub runs `schedule:` triggers only a few times a day (tnoff/docker-apps#1773); the workflow's own `schedule:` is a backup. If the dispatcher stops, `Public Probe Dispatch Stale` fires in `#smoke-tests`.
 
 Failures post to `#smoke-tests` in Discord. If the public probe fails and the in-cluster one
 passes, look in front of the site (DNS, the load balancer, the ingress, the certificate).
