@@ -1,4 +1,4 @@
-FROM nginx:1.31.10-alpine-otel
+FROM nginx:1.31.11-alpine-otel
 
 # Install Hugo
 RUN apk add --no-cache hugo
