@@ -5,6 +5,12 @@ All notable changes to the personal website will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.15] - 2026-12-16
+
+### Changed
+
+- chore(deps): update nginx docker tag to v1.31.11
+
 ## [0.0.14] - 2026-11-28
 
 ### Changed
