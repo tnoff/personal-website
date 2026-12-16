@@ -80,8 +80,8 @@ probe-only or machine-only location, turn it off there too.
 public URL). It requests `/resume/` and `/projects/` WITH the trailing slash on purpose: without
 it nginx answers 301 to `http://tyler-north.com/resume/`, a public host a pod cannot reach, and
 busybox `wget` does not follow the ingress's 308. If you add a page, add a check for it. The
-image-input filter in `ci.yml` and `release.yml` includes `smoke/*`, so a change to the script
-builds and pins a new image.
+image-input filter in `ci.yml` and `cd.yml` includes `smoke/`, so a change to the script
+builds and pins a new image once `VERSION` is bumped.
 
 ### Hugo version pinning is via the Alpine package
 

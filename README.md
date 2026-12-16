@@ -45,7 +45,7 @@ carries the standard HTTP attributes plus `http.client_ip`.
 The manifests live in
 [`tnoff/docker-apps/apps/personal-website/`](https://github.com/tnoff/docker-apps/tree/main/apps/personal-website)
 (two replicas behind ingress-nginx, TLS from cert-manager). On each merge to
-`main` that touches an image input, CI pushes the image to OCIR with a
+`main` that bumps `VERSION` and touches an image input, CD pushes the image to OCIR with a
 short-SHA tag and sends a `repository_dispatch` (`bump_source: personal-website`)
 to docker-apps, whose `bump-image-pin.yml` opens the PR that bumps the pin.
 
