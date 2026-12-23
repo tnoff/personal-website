@@ -1,0 +1,37 @@
+# What this service emits, written by hand: it is nginx with the OpenTelemetry module, not an application, so the pytest
+# plugin that writes and checks this file in other repos (tnoff/otel-contract) has nothing to run. observability-lint
+# reads it to check every query in observability/ against these names, and the live reconcile
+# (tnoff/docker-apps#2341) compares it with what Tempo, Mimir and Loki actually hold.
+#
+# The span NAMES below are not nginx's. nginx names every server span after its `location /` block, so they all arrive
+# as "/" with the real path only in http.target, and the collector renames them from a fixed list of routes
+# (tnoff/docker-apps monitoring/collector/config.yaml, the `transform` processor) so that a bot's 700 distinct paths a
+# day are one `<other>` series and not 700. A new page on the site shows up as `<other>` until it is added there and
+# here. Update this file with any change to that list.
+service: personal-website
+source: manual
+spans:
+  "/":
+    kind: server
+    description: The home page.
+  "/resume/":
+    kind: server
+    description: The resume page, generated from Tyler_North_CV.yaml.
+  "/projects/":
+    kind: server
+    description: The projects page.
+  "/cv.pdf":
+    kind: server
+    description: The generated CV (Tyler_Daniel_North_CV.pdf), linked from the home page.
+  "<static>":
+    kind: server
+    description: Anything under /css/, /js/, /fonts/, /images/ or /img/.
+  "<meta>":
+    kind: server
+    description: /robots.txt and /sitemap.xml.
+  "<other>":
+    kind: server
+    description: Every other path. Almost all of it is bot probes (/.env, /wp-*.php) answered with a 404; a real page missing from the list above would show here too.
+# nginx logs to stdout and nothing ships those lines to Loki, so there are no loggers to declare. The kubelet's
+# /_health/ probe is not traced (otel_trace off in hugo-site/nginx.conf).
+logs: {}
