@@ -17,6 +17,9 @@
 BASE="${SMOKE_BASE_URL:-}"
 TRIES="${SMOKE_TRIES:-3}"
 TIMEOUT="${SMOKE_TIMEOUT:-15}"
+# Sent on every request: the collector tags spans from `tnoff-smoke/*` as traffic=smoke, which is how the
+# probes are told apart from visitors in Tempo. (busybox and GNU wget both take -U.)
+USER_AGENT="tnoff-smoke/personal-website"
 
 if [ -z "$BASE" ]; then
     echo "SMOKE_BASE_URL is not set" >&2
@@ -43,7 +46,7 @@ fetch() {
     n=0
     while [ "$n" -lt "$TRIES" ]; do
         n=$((n + 1))
-        wget -S -T "$TIMEOUT" -t 1 -O "$TMP/body" "$BASE$1" 2> "$TMP/headers" || true
+        wget -S -U "$USER_AGENT" -T "$TIMEOUT" -t 1 -O "$TMP/body" "$BASE$1" 2> "$TMP/headers" || true
         STATUS="$(sed -n 's/^ *HTTP\/[0-9.]* \([0-9][0-9][0-9]\).*/\1/p' "$TMP/headers" | tail -n 1)"
         # No status means no response (refused, reset, timed out): that is worth another try. Any
         # status, even a 404, is an answer and is not retried.

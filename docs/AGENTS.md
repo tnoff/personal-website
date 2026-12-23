@@ -109,7 +109,8 @@ render when `observability/` or `telemetry.yaml` changes. Three choices are deli
 - The dashboard has no logs panel, which the generator prints by default. The site ships no logs to Loki (nginx logs to
   stdout and nothing collects them), so the panel would always be empty.
 - A request counts as a success below HTTP 500, so a bot's 404 is not the site failing, and the smoke probes are counted
-  as requests (on a quiet site they are most of them).
+  as requests (on a quiet site they are most of them). The probes send the user agent `tnoff-smoke/personal-website`,
+  and the collector tags those server spans `traffic=smoke` (a span attribute in Tempo, not a metric label).
 - The "Edge (ingress-nginx)" row is not the site's own telemetry: it reads what ingress-nginx saw for it, which includes
   requests that failed before reaching a pod and so never reach the panels above. The collector names each ingress
   server span `ingress <app>` from the request's host and path, so the span is `ingress personal-website` (all of
