@@ -15,7 +15,8 @@
 #
 # personal-website-web-span-latency fires when the p95 duration of the site's requests is over 1s for 30 minutes. The
 # site answers in about 2ms at p95, so 1s is a broken site, not a busy one. It stays quiet under 10 requests in the
-# window; a site that stopped is spans-absent's job.
+# window, and unless at least 5 of them were over 1s: with a few dozen requests in 30 minutes, the first slow requests
+# after a deploy would otherwise decide p95. A site that stopped is spans-absent's job.
 #
 # The uids are new on purpose (<repo>-<name>).
 apiVersion: grafana.integreatly.org/v1beta1
@@ -150,7 +151,7 @@ spec:
         summary: Personal Website is slow
         description: 'The p95 duration of Personal Website''s requests (SERVER spans) was over 1s for the last 30m (the collector''s duration buckets
           stop at 15s, so this is the slowest it can read). Check the duration panels on its dashboard, then slow spans in Tempo: {resource.service.name="personal-website"
-          && duration > 1s}. It stays quiet under 10 calls in the window.'
+          && duration > 1s}. It stays quiet under 10 calls in the window, and unless at least 5 of them were over the threshold.'
       data:
       - refId: A
         datasourceUid: mimir
@@ -167,6 +168,7 @@ spec:
           range: false
           expr: histogram_quantile(0.95, sum by (le) (increase(traces_span_metrics_duration_bucket{service_name="personal-website", span_kind="SPAN_KIND_SERVER"}[30m])))
             and (sum(increase(traces_span_metrics_duration_count{service_name="personal-website", span_kind="SPAN_KIND_SERVER"}[30m])) >= 10)
+            and (sum(increase(traces_span_metrics_duration_count{service_name="personal-website", span_kind="SPAN_KIND_SERVER"}[30m])) - sum(increase(traces_span_metrics_duration_bucket{service_name="personal-website", span_kind="SPAN_KIND_SERVER", le="1000"}[30m])) >= 5)
       - refId: C
         datasourceUid: __expr__
         relativeTimeRange:
