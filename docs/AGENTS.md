@@ -91,6 +91,32 @@ upgrades occasionally break theme/template syntax — when bumping the
 nginx base image (which usually means a new Alpine version), build
 locally first and check the rendered output.
 
+## Observability
+
+`telemetry.yaml` declares what the site emits, written by hand: it is nginx with the OpenTelemetry module, one SERVER
+span per request. The span NAMES in it are not nginx's. nginx names every span after its `location /` block, so they
+all arrive as `/`, and the collector renames them from a fixed list (`/`, `/resume/`, `/projects/`, `/cv.pdf`,
+`<static>`, `<meta>`, `<other>`) in `tnoff/docker-apps` `monitoring/collector/config.yaml`, because a bot's ~700
+distinct paths a day would otherwise be 700 span-metrics series. **A new page needs a line in that collector rule and
+in `telemetry.yaml`**, or it shows up as `<other>`.
+
+`observability/` is what Flux applies to Grafana (a folder, one dashboard and three alert rules: span success, spans
+absent and latency): the Grafana Operator turns it into resources in the `monitoring` namespace. The dashboard and the
+rules were printed by `observability-lint generate-dashboard --kind web` and `generate-rules` and are edited like any
+file: nothing regenerates them. CI runs `observability-lint check .` against `telemetry.yaml` and a `kubectl kustomize`
+render when `observability/` or `telemetry.yaml` changes. Three choices are deliberate:
+
+- The dashboard has no logs panel, which the generator prints by default. The site ships no logs to Loki (nginx logs to
+  stdout and nothing collects them), so the panel would always be empty.
+- A request counts as a success below HTTP 500, so a bot's 404 is not the site failing, and the smoke probes are counted
+  as requests (on a quiet site they are most of them).
+- The "Edge (ingress-nginx)" row is not the site's own telemetry: it reads what ingress-nginx saw for it, which includes
+  requests that failed before reaching a pod and so never reach the panels above. The collector names each ingress
+  server span `ingress <app>` from the request's host and path, so the span is `ingress personal-website` (all of
+  tyler-north.com except `/hathor` and `/mirror/...`); that name is declared under `external_spans` in
+  `observability/lint.yaml` so the lint checks it. It counts public traffic only: the in-cluster smoke runs bypass the
+  ingress.
+
 ## Conventions
 
 - **Bootstrap 5** for layout. Add new components as Hugo partials, not

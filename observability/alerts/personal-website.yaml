@@ -1,0 +1,195 @@
+# The span alerts of the personal website (tyler-north.com): there were none for it besides the cluster-wide trace
+# error-rate rules and the smoke-test stale alerts, which stay in tnoff/docker-apps (they read kube-state metrics and
+# every service's spans, not this app's own).
+#
+# The site is static: nginx's OpenTelemetry module emits one SERVER span per request, and the collector names it after
+# one of a fixed list of routes (tnoff/docker-apps monitoring/collector/config.yaml), so a bot's 700 distinct paths
+# are `<other>` and not 700 series. A 4xx is a visitor's or a bot's mistake and counts as a success.
+#
+# personal-website-web-span-success fires when under 99% of the site's spans ended without error over 30 minutes:
+# a 5xx, which the collector marks ERROR, and nothing else nginx records.
+#
+# personal-website-web-spans-absent fires when no span arrived for an hour. The site is probed every few minutes by its
+# smoke tests, which are traced like any request (the kubelet's /_health/ probe is not), so an hour of silence means
+# it is not serving or its telemetry is not arriving, which the success rule cannot see.
+#
+# personal-website-web-span-latency fires when the p95 duration of the site's requests is over 1s for 30 minutes. The
+# site answers in about 2ms at p95, so 1s is a broken site, not a busy one. It stays quiet under 10 requests in the
+# window; a site that stopped is spans-absent's job.
+#
+# The uids are new on purpose (<repo>-<name>).
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaAlertRuleGroup
+metadata:
+  name: personal-website
+spec:
+  name: personal-website
+  folderRef: personal-website
+  interval: 1m
+  instanceSelector:
+    matchLabels:
+      dashboards: grafana
+  rules:
+    - uid: personal-website-web-span-success
+      title: Personal Website Span Success Rate Low
+      condition: C
+      for: 0s
+      noDataState: OK
+      execErrState: KeepLast
+      notificationSettings:
+        receiver: Discord
+      annotations:
+        summary: Personal Website spans are failing
+        description: 'Fewer than 99% of Personal Website''s spans ended without error over the last 30m. Check the Error Spans and Warnings and errors
+          panels on its dashboard, or in Tempo: {resource.service.name="personal-website" && status=error}. A service that stopped running is its
+          stale or spans-absent alert''s job.'
+      data:
+      - refId: A
+        datasourceUid: mimir
+        relativeTimeRange:
+          from: 1800
+          to: 0
+        model:
+          refId: A
+          datasource:
+            type: prometheus
+            uid: mimir
+          editorMode: code
+          instant: true
+          range: false
+          expr: sum(increase(traces_span_metrics_calls{service_name="personal-website", status_code!="STATUS_CODE_ERROR"}[30m])) / sum(increase(traces_span_metrics_calls{service_name="personal-website"}[30m]))
+      - refId: C
+        datasourceUid: __expr__
+        relativeTimeRange:
+          from: 0
+          to: 0
+        model:
+          refId: C
+          type: threshold
+          expression: A
+          datasource:
+            type: __expr__
+            uid: __expr__
+          conditions:
+          - evaluator:
+              type: lt
+              params:
+              - 0.99
+            operator:
+              type: and
+            query:
+              params:
+              - C
+            reducer:
+              type: last
+              params: []
+            type: query
+    - uid: personal-website-web-spans-absent
+      title: Personal Website Spans Missing
+      condition: C
+      for: 0s
+      noDataState: OK
+      execErrState: KeepLast
+      notificationSettings:
+        receiver: Discord
+      annotations:
+        summary: Personal Website has emitted no spans
+        description: 'No span from personal-website reached the span metrics in the last 1h; it runs continuously. Either it is not running, or it
+          runs and its telemetry is not arriving: check the pod''s logs, the collector and its dashboard. The span-success rule cannot see this, because
+          span metrics expire 30 minutes after the last span and an empty result reads as healthy there.'
+      data:
+      - refId: A
+        datasourceUid: mimir
+        relativeTimeRange:
+          from: 600
+          to: 0
+        model:
+          refId: A
+          datasource:
+            type: prometheus
+            uid: mimir
+          editorMode: code
+          instant: true
+          range: false
+          expr: absent_over_time(traces_span_metrics_calls{service_name="personal-website"}[1h])
+      - refId: C
+        datasourceUid: __expr__
+        relativeTimeRange:
+          from: 0
+          to: 0
+        model:
+          refId: C
+          type: threshold
+          expression: A
+          datasource:
+            type: __expr__
+            uid: __expr__
+          conditions:
+          - evaluator:
+              type: gt
+              params:
+              - 0
+            operator:
+              type: and
+            query:
+              params:
+              - C
+            reducer:
+              type: last
+              params: []
+            type: query
+    - uid: personal-website-web-span-latency
+      title: Personal Website Latency High
+      condition: C
+      for: 0s
+      noDataState: OK
+      execErrState: KeepLast
+      notificationSettings:
+        receiver: Discord
+      annotations:
+        summary: Personal Website is slow
+        description: 'The p95 duration of Personal Website''s requests (SERVER spans) was over 1s for the last 30m (the collector''s duration buckets
+          stop at 15s, so this is the slowest it can read). Check the duration panels on its dashboard, then slow spans in Tempo: {resource.service.name="personal-website"
+          && duration > 1s}. It stays quiet under 10 calls in the window.'
+      data:
+      - refId: A
+        datasourceUid: mimir
+        relativeTimeRange:
+          from: 1800
+          to: 0
+        model:
+          refId: A
+          datasource:
+            type: prometheus
+            uid: mimir
+          editorMode: code
+          instant: true
+          range: false
+          expr: histogram_quantile(0.95, sum by (le) (increase(traces_span_metrics_duration_bucket{service_name="personal-website", span_kind="SPAN_KIND_SERVER"}[30m])))
+            and (sum(increase(traces_span_metrics_duration_count{service_name="personal-website", span_kind="SPAN_KIND_SERVER"}[30m])) >= 10)
+      - refId: C
+        datasourceUid: __expr__
+        relativeTimeRange:
+          from: 0
+          to: 0
+        model:
+          refId: C
+          type: threshold
+          expression: A
+          datasource:
+            type: __expr__
+            uid: __expr__
+          conditions:
+          - evaluator:
+              type: gt
+              params:
+              - 1000
+            operator:
+              type: and
+            query:
+              params:
+              - C
+            reducer:
+              type: last
+              params: []
+            type: query

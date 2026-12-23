@@ -1,0 +1,13 @@
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: personal-website
+spec:
+  uid: personal-website
+  folderRef: personal-website
+  instanceSelector:
+    matchLabels:
+      dashboards: grafana
+  configMapRef:
+    name: personal-website-dashboard
+    key: personal-website.json

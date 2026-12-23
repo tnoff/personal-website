@@ -1,0 +1,12 @@
+# Read by observability-lint (tnoff/observability-lint). The collector in tnoff/docker-apps turns spans into
+# traces_span_metrics_* series; this repo declares that so the lint checks the rules and panels here against it.
+# http_status_code is one of the collector's configured span-metrics dimensions.
+span_metrics:
+  enabled: true
+  extra_labels: [http_status_code]
+# The Edge row on the dashboard reads what ingress-nginx saw for this site. Those spans belong to the ingress, so no
+# manifest here declares them: the collector (tnoff/docker-apps monitoring/collector/config.yaml) names each ingress
+# server span `ingress <app>` from the request's host and path, and `ingress personal-website` is every request to
+# tyler-north.com that is not /hathor or /mirror. Declared here so the lint checks the name instead of skipping it.
+external_spans:
+  ingress-nginx: ["ingress personal-website"]
