@@ -39,6 +39,9 @@ spec:
       execErrState: KeepLast
       notificationSettings:
         receiver: Discord
+      labels:
+        system: tyler-north-com
+        component: personal-website
       annotations:
         __dashboardUid__: personal-website
         __panelId__: "1"
@@ -95,6 +98,9 @@ spec:
       execErrState: KeepLast
       notificationSettings:
         receiver: Discord
+      labels:
+        system: tyler-north-com
+        component: personal-website
       annotations:
         __dashboardUid__: personal-website
         __panelId__: "5"
@@ -151,6 +157,9 @@ spec:
       execErrState: KeepLast
       notificationSettings:
         receiver: Discord
+      labels:
+        system: tyler-north-com
+        component: personal-website
       annotations:
         __dashboardUid__: personal-website
         __panelId__: "7"
