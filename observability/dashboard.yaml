@@ -4,7 +4,7 @@ metadata:
   name: personal-website
 spec:
   uid: personal-website
-  folderRef: personal-website
+  folderRef: system-tyler-north-com
   instanceSelector:
     matchLabels:
       dashboards: grafana

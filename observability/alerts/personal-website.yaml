@@ -25,7 +25,7 @@ metadata:
   name: personal-website
 spec:
   name: personal-website
-  folderRef: personal-website
+  folderRef: system-tyler-north-com
   interval: 1m
   instanceSelector:
     matchLabels:
