@@ -1,0 +1,79 @@
+openapi: 3.0.3
+info:
+  title: personal-website
+  version: 1.0.0
+  description: |
+    The static Hugo site for tyler-north.com, served by nginx. Written by hand from
+    `hugo-site/nginx.conf` and the smoke test; change them together.
+
+    There is no authentication and nothing dynamic: the pages are generated from
+    `Tyler_North_CV.yaml` at build time. Every response carries `X-Frame-Options`,
+    `X-Content-Type-Options` and `X-XSS-Protection`.
+servers:
+  - url: https://tyler-north.com
+    description: Public, through ingress-nginx.
+  - url: http://website-svc.personal-website.svc.cluster.local:8080
+    description: In-cluster, used by the smoke test. Pods cannot use the public address.
+paths:
+  /_health/:
+    get:
+      summary: Liveness and readiness probe
+      description: Leaves no access-log line and no trace.
+      responses:
+        '200':
+          description: The server is up.
+          content:
+            text/plain: {schema: {type: string, example: OK}}
+  /:
+    get:
+      summary: The home page
+      responses:
+        '200':
+          description: The page.
+          content:
+            text/html: {schema: {type: string}}
+  /resume/:
+    get:
+      summary: The resume page
+      description: Needs the trailing slash. Without it nginx redirects to the public host, which a pod cannot reach.
+      responses:
+        '200':
+          description: The page.
+          content:
+            text/html: {schema: {type: string}}
+  /projects/:
+    get:
+      summary: The projects page
+      responses:
+        '200':
+          description: The page.
+          content:
+            text/html: {schema: {type: string}}
+  /Tyler_Daniel_North_CV.pdf:
+    get:
+      summary: The resume as a PDF
+      description: Copied into the image by hand-run tooling, so it is the file most likely to go missing.
+      responses:
+        '200':
+          description: The PDF.
+          content:
+            application/pdf: {schema: {type: string, format: binary}}
+  /css/{file}:
+    get:
+      summary: Stylesheets
+      parameters:
+        - {name: file, in: path, required: true, schema: {type: string, example: bootstrap.min.css}}
+      responses:
+        '200':
+          description: CSS.
+          content:
+            text/css: {schema: {type: string}}
+        '404': {description: No such file.}
+  /{path}:
+    get:
+      summary: Any other path
+      description: Fonts and scripts are under their own directories. A path that does not exist is a 404, never a catch-all page.
+      parameters:
+        - {name: path, in: path, required: true, schema: {type: string}}
+      responses:
+        '404': {description: Not found.}

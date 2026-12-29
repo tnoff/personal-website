@@ -59,5 +59,25 @@ spec:
   dependsOn:
     - resource:default/personal-website-cert
     - component:default/github-workflows
+  providesApis:
+    - api:default/personal-website-http
   consumesApis:
     - api:default/image-bump
+---
+# Written by hand from the code, not generated, because the server is small and stable;
+# docs/openapi/personal-website.yaml and the code it describes change together.
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: personal-website-http
+  description: >-
+    The static Hugo site for tyler-north.com, served by nginx: the home, resume and projects
+    pages, the resume PDF, stylesheets and a health probe. No authentication and nothing
+    dynamic.
+spec:
+  type: openapi
+  owner: group:default/admin
+  lifecycle: production
+  system: tyler-north-com
+  definition:
+    $text: ./docs/openapi/personal-website.yaml
