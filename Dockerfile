@@ -1,7 +1,8 @@
 FROM nginx:1.31.11-alpine-otel
 
-# Install Hugo
-RUN apk add --no-cache hugo
+# Install Hugo. `apk upgrade` first: the nginx alpine tag lags the Alpine repos, and the scanner
+# reports busybox, busybox-binsh and ssl_client as HIGH until they are upgraded.
+RUN apk upgrade --no-cache && apk add --no-cache hugo
 
 # Build the site
 WORKDIR /src
