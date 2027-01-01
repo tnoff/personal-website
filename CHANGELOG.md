@@ -5,6 +5,12 @@ All notable changes to the personal website will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.17] - 2027-01-01
+
+### Changed
+
+- fix(image): apk upgrade the nginx alpine base so busybox and ssl_client are patched (clears 9 HIGH scanner findings)
+
 ## [0.0.16] - 2026-12-22
 
 ### Changed
