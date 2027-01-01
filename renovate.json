@@ -9,7 +9,9 @@
       "automerge": true
     },
     {
+      "description": "Only a major Dockerfile update releases. Pins, digest refreshes and patch or minor tags never bump VERSION (the shared preset's test- prefix).",
       "matchManagers": ["dockerfile"],
+      "matchUpdateTypes": ["major"],
       "matchPackageNames": ["!pytest", "!pytest-cov", "!pytest-mock", "!requests-mock", "!tox", "!pylint", "!bandit"],
       "additionalBranchPrefix": "dev-"
     }
